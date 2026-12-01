@@ -1,0 +1,618 @@
+<title>Liquidität FEG</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --ground: #f5f5f1; --surface: #ffffff; --surface-2: #eeeee9;
+  --ink: #16181d; --ink-2: #565962; --ink-3: #8a8d96;
+  --line: #dcddd5; --line-2: #c8c9c0;
+  --accent: #1f3864; --accent-ink: #ffffff; --accent-soft: #e4ebf6;
+  --input-bg: #fff7dc; --input-ink: #1d4ed8;
+  --warn: #b07400; --warn-soft: #fdf1d6;
+  --ok: #138a5f; --ok-soft: #e3f5ec;
+  --ref: #c0392b; --focus: #2a78d6;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+  --grid: #e6e6e0; --zero: #9a9c94;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ground: #141517; --surface: #1d1f23; --surface-2: #26282d;
+    --ink: #f2f2ee; --ink-2: #b9bbb4; --ink-3: #8a8d96;
+    --line: #2e3035; --line-2: #3d3f45;
+    --accent: #7ea2d9; --accent-ink: #0e1420; --accent-soft: #1f2a3d;
+    --input-bg: #2b2a20; --input-ink: #9cc0ff;
+    --warn: #e0a021; --warn-soft: #33290f;
+    --ok: #199e70; --ok-soft: #10281f;
+    --ref: #ff7b6b; --focus: #3987e5;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+    --grid: #2b2d32; --zero: #6c6e75;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #141517; --surface: #1d1f23; --surface-2: #26282d;
+  --ink: #f2f2ee; --ink-2: #b9bbb4; --ink-3: #8a8d96;
+  --line: #2e3035; --line-2: #3d3f45;
+  --accent: #7ea2d9; --accent-ink: #0e1420; --accent-soft: #1f2a3d;
+  --input-bg: #2b2a20; --input-ink: #9cc0ff;
+  --warn: #e0a021; --warn-soft: #33290f;
+  --ok: #199e70; --ok-soft: #10281f;
+  --ref: #ff7b6b; --focus: #3987e5;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+  --grid: #2b2d32; --zero: #6c6e75;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; line-height: 1.45; }
+h1, h2, h3 { margin: 0; font-weight: 600; text-wrap: balance; }
+h1 { font-size: 20px; letter-spacing: -0.01em; }
+h2 { font-size: 15px; }
+h3 { font-size: 14px; }
+button, input, select { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, tr[tabindex]:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 20px 24px 48px; }
+[hidden] { display: none !important; }
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding-bottom: 14px; border-bottom: 2px solid var(--accent); }
+.head .eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 4px; }
+.head .stand { color: var(--ink-2); font-size: 13px; text-align: right; }
+.head .stand b { color: var(--ink); font-weight: 500; }
+.head a { color: var(--accent); }
+#gate { max-width: 420px; margin: 12vh auto 0; }
+#gate .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px 22px 18px; }
+#gate h2 { margin-bottom: 8px; }
+#gate p { color: var(--ink-2); font-size: 13px; margin: 0 0 14px; }
+#gate .row { display: flex; gap: 8px; }
+#gate input[type="password"] { flex: 1; min-width: 0; background: var(--input-bg); color: var(--input-ink); border: 1px solid var(--line-2); border-radius: 4px; padding: 8px 10px; font-weight: 500; }
+#gate .go { background: var(--accent); color: var(--accent-ink); border: none; border-radius: 4px; padding: 8px 16px; font-weight: 500; cursor: pointer; }
+#gate .rem { display: block; margin-top: 10px; font-size: 12.5px; color: var(--ink-2); }
+#gate .err { color: var(--ref); font-size: 13px; min-height: 18px; margin-top: 8px; }
+.nav { display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 0 0; border-bottom: 1px solid var(--line); }
+.nav button { padding: 7px 14px; background: none; border: none; color: var(--ink-2); font-weight: 500; border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer; }
+.nav button.on { color: var(--accent); border-bottom-color: var(--accent); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 14px 0 6px; }
+.ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ctl > span { font-size: 12px; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.06em; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line-2); border-radius: 4px; overflow: hidden; background: var(--surface); }
+.seg button { border: none; background: none; padding: 5px 12px; cursor: pointer; border-right: 1px solid var(--line-2); font-size: 13px; }
+.seg button:last-child { border-right: none; }
+.seg button.on { background: var(--accent); color: var(--accent-ink); font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-2); background: var(--surface); border-radius: 14px; padding: 3px 10px; cursor: pointer; font-size: 13px; }
+.chip .sw { width: 10px; height: 10px; border-radius: 2px; }
+.chip.off { opacity: 0.45; }
+.chip.off .sw { background: var(--line-2) !important; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 10px 0 4px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.kpi .l { font-size: 12px; color: var(--ink-2); }
+.kpi .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.kpi .s { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+.kpi .v.neg { color: var(--ref); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px 12px; margin-top: 12px; }
+.card .ch { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; margin-bottom: 4px; }
+.card .sub { color: var(--ink-2); font-size: 12.5px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--ink-2); margin: 6px 0 2px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
+.legend i.ln { height: 3px; border-radius: 2px; }
+.legend i.dash { height: 0; border-top: 2px dashed; background: none !important; }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--ink-2); font-size: 11px; font-family: "IBM Plex Sans", system-ui, sans-serif; }
+.chart .ax-t { fill: var(--ink-2); font-size: 11.5px; }
+.chart .hit { fill: transparent; cursor: pointer; }
+.chart .hit:hover { fill: var(--ink); fill-opacity: 0.04; }
+.chart .sel { fill: var(--accent); fill-opacity: 0.08; }
+.tip { position: fixed; z-index: 50; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); border-radius: 6px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 4px 16px rgba(0,0,0,.14); max-width: 380px; }
+.tip h4 { margin: 0 0 4px; font-size: 13px; }
+.tip table { border-collapse: collapse; width: 100%; }
+.tip td { padding: 1px 0; }
+.tip td.n { text-align: right; padding-left: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tip .k { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+.tip .note { color: var(--ink-2); margin-top: 4px; }
+table.t { border-collapse: collapse; width: 100%; font-size: 13px; }
+table.t th { text-align: left; font-weight: 500; color: var(--ink-2); font-size: 12px; border-bottom: 1px solid var(--line-2); padding: 6px 8px; white-space: nowrap; cursor: default; }
+table.t th.n, table.t td.n { text-align: right; }
+table.t td { padding: 5px 8px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; vertical-align: top; }
+table.t tr.k1 td { font-weight: 600; background: var(--surface-2); }
+table.t tr.k2 td { font-weight: 500; }
+table.t tr.k2 td:first-child { padding-left: 18px; }
+table.t tr.k3 td:first-child { padding-left: 34px; }
+table.t tr.click { cursor: pointer; }
+table.t tr.click:hover td { background: var(--accent-soft); }
+table.t td.neg { color: var(--ref); }
+table.t th.sortable { cursor: pointer; }
+.tog { display: inline-block; width: 14px; color: var(--ink-3); }
+.scrollx { overflow-x: auto; }
+.matrix td, .matrix th { white-space: nowrap; }
+.matrix td:first-child, .matrix th:first-child { position: sticky; left: 0; background: var(--surface); z-index: 1; min-width: 300px; max-width: 360px; white-space: normal; }
+.matrix tr.k1 td:first-child { background: var(--surface-2); }
+.matrix th.istm { color: var(--ink); }
+.crumb { font-size: 13px; color: var(--ink-2); margin: 16px 0 0; }
+.crumb button { background: none; border: none; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; }
+.info { display: grid; grid-template-columns: 120px 1fr; gap: 4px 12px; font-size: 13px; margin: 8px 0; }
+.info div:nth-child(odd) { color: var(--ink-2); }
+.badge { display: inline-block; border-radius: 4px; padding: 0 6px; font-size: 11.5px; font-weight: 600; }
+.badge.ann { background: var(--warn-soft); color: var(--warn); }
+.badge.fix { background: var(--ok-soft); color: var(--ok); }
+.badge.ist { background: var(--surface-2); color: var(--ink-2); }
+.hint { color: var(--ink-2); font-size: 12.5px; margin: 6px 0 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 860px) { .two { grid-template-columns: 1fr; } .wrap { padding: 16px 16px 40px; } .head .stand { text-align: left; } }
+</style>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow">FEG Metalltechnik · Lippstadt</div>
+      <h1>Liquiditätsplanung</h1>
+    </div>
+    <div class="stand">Stand der Planung <b id="stand">__STAND__</b><br>aktualisiert mit jedem Update der Liquiditätsplanung<br><a href="../">zur Auftragspipeline</a> · <a href="../bwa/">zur BWA</a></div>
+  </div>
+
+  <div id="gate">
+    <div class="card">
+      <h2>Zugang</h2>
+      <p>Die Zahlen liegen verschlüsselt in dieser Seite und werden erst mit dem Passwort im Browser entschlüsselt. Es gilt dasselbe Passwort wie für die Auftragspipeline.</p>
+      <form id="gateForm">
+        <div class="row">
+          <input type="password" id="pw" placeholder="Passwort" autocomplete="current-password" autofocus>
+          <button type="submit" class="go" id="go">Öffnen</button>
+        </div>
+        <label class="rem"><input type="checkbox" id="rem"> Passwort in diesem Browser merken</label>
+      </form>
+      <div class="err" id="err"></div>
+    </div>
+  </div>
+
+  <div id="app" hidden>
+    <div class="nav" role="tablist">
+      <button data-tab="ueb" class="on">Übersicht</button>
+      <button data-tab="kd">Kapitaldienst</button>
+      <button data-tab="ku">Kunden</button>
+      <button data-tab="tab">Tabelle</button>
+    </div>
+    <div class="controls">
+      <div class="ctl"><span>Zeitraum</span><div class="seg" id="zr"></div></div>
+      <div class="ctl" id="hinweisIst"></div>
+    </div>
+    <div id="view"></div>
+  </div>
+</div>
+<div class="tip" id="tip" hidden></div>
+<script>
+const PAYLOAD = "__PAYLOAD__";
+const KDF_ITER = __ITER__;
+const PLAIN = __PLAIN__;
+</script>
+<script>
+(function () {
+  "use strict";
+  const $ = (s, r) => (r || document).querySelector(s);
+  const MON = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+  const MK = ["Jan","Feb","Mrz","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+  const nf0 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
+  const nf1 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const nf2 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const par = (s, v) => (v < 0 ? "(" + s + ")" : s);
+  const eur0 = (v) => v == null ? "" : (Math.abs(v) < 0.5 ? "–" : par(nf0.format(Math.abs(v)), v) + " €");
+  const eur2 = (v) => v == null ? "" : par(nf2.format(Math.abs(v)), v) + " €";
+  const te = (v) => v == null ? "" : (Math.abs(v) < 50 ? "–" : par(nf1.format(Math.abs(v) / 1000), v));
+  const teU = (v) => v == null ? "" : te(v) + (Math.abs(v) < 50 ? "" : " T€");
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  const mName = (m) => MON[+m.slice(5, 7) - 1] + " " + m.slice(0, 4);
+  const mShort = (m) => MK[+m.slice(5, 7) - 1] + " " + m.slice(2, 4);
+  const de = (iso) => iso && iso.length >= 10 ? iso.slice(8, 10) + "." + iso.slice(5, 7) + "." + iso.slice(0, 4) : iso;
+  function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const SLOT = ["--s1","--s2","--s3","--s4","--s5","--s6","--s7","--s8"];
+
+  let D = null;
+  const st = { tab: "ueb", zr: 24, sel: null, pos: null, posM: null, open: new Set(), fin: null, vertrag: null, kdM: null, sortKd: null };
+
+  // ---------- Krypto (gleiches Verfahren und Passwort wie Auftragspipeline und BWA) ----------
+  function b64(s) { const b = atob(s); const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  async function decrypt(pw) {
+    const raw = b64(PAYLOAD);
+    const salt = raw.slice(0, 16), iv = raw.slice(16, 28), ct = raw.slice(28);
+    const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(pw).trim().toLowerCase()), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: KDF_ITER, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ct);
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  async function tryOpen(pw, fromStore) {
+    const err = $("#err"), go = $("#go");
+    err.textContent = ""; go.disabled = true; go.textContent = "…";
+    try {
+      if (!window.isSecureContext || !crypto.subtle) throw new Error("nosecure");
+      D = await decrypt(pw);
+      if ($("#rem").checked) store("ap_pw", pw);
+      openApp();
+    } catch (e) {
+      if (e && e.message === "nosecure") err.textContent = "Der Browser gibt die Entschlüsselung nur über https:// oder als lokale Datei frei.";
+      else err.textContent = fromStore ? "Gespeichertes Passwort passt nicht mehr. Bitte neu eingeben." : "Passwort falsch.";
+      if (fromStore) store("ap_pw", null);
+    } finally { go.disabled = false; go.textContent = "Öffnen"; }
+  }
+
+  // ---------- Datenzugriff ----------
+  let M = [], LI = 0, POS = {}, KAT = {}, BLK = {};
+  function prep() {
+    M = D.monate; LI = M.indexOf(D.meta.laufend);
+    D.positionen.forEach((p) => { POS[p.name] = p; });
+    D.kategorien.forEach((k) => { KAT[k.code] = k; });
+    D.bloecke.forEach((b, i) => { b.color = SLOT[i]; b.kat.forEach((c) => { BLK[c] = b; }); });
+    st.sel = D.meta.laufend;
+  }
+  const isIst = (i) => i < LI;                       // abgeschlossener Monat: Ist zählt
+  const wert = (o, i) => (isIst(i) ? (o.ist[i] == null ? 0 : o.ist[i]) : o.soll[i]);   // gezeigter Wert
+  const fenster = () => { const n = st.zr === 0 ? M.length : Math.min(M.length, st.zr); return [...Array(n).keys()]; };
+  const posOfKat = (c) => D.positionen.filter((p) => p.kat === c);
+  const artText = (i) => (i < LI ? "Ist (Qonto)" : i === LI ? "laufender Monat: Plan (gezahlt oder noch offen)" : "Plan");
+
+  // ---------- Tooltip ----------
+  const tip = () => $("#tip");
+  function showTip(ev, html) {
+    const t = tip(); t.innerHTML = html; t.hidden = false;
+    const w = t.offsetWidth, h = t.offsetHeight;
+    let x = ev.clientX + 14, y = ev.clientY + 14;
+    if (x + w > window.innerWidth - 8) x = ev.clientX - w - 14;
+    if (y + h > window.innerHeight - 8) y = ev.clientY - h - 14;
+    t.style.left = Math.max(8, x) + "px"; t.style.top = Math.max(8, y) + "px";
+  }
+  const hideTip = () => { tip().hidden = true; };
+  document.addEventListener("mouseover", (e) => { const el = e.target.closest("[data-tip]"); if (el) showTip(e, el.getAttribute("data-tip")); });
+  document.addEventListener("mousemove", (e) => { const el = e.target.closest("[data-tip]"); if (el) showTip(e, el.getAttribute("data-tip")); });
+  document.addEventListener("mouseout", (e) => { if (e.target.closest("[data-tip]")) hideTip(); });
+  const tipA = (html) => ' data-tip="' + esc(html) + '"';
+
+  // ---------- Diagramm-Bausteine (SVG) ----------
+  function niceScale(lo, hi, n) {
+    if (lo === hi) { hi = lo + 1; }
+    const span = hi - lo, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map((f) => f * mag).find((s) => s >= raw) || 10 * mag;
+    return { lo: Math.floor(lo / step) * step, hi: Math.ceil(hi / step) * step, step };
+  }
+  /* cfg: {el, idx:[Monatsindizes], stacks:[{name,color,vals:[]}], lines:[{name,color,vals:[],dash,markers}], yTitle, onHover(i)->html, onClick(i,stackKey), selected, height} */
+  function chart(cfg) {
+    const el = cfg.el, W = Math.max(320, el.clientWidth || 900), H = cfg.height || 300;
+    const pad = { l: 64, r: 12, t: 12, b: 46 };
+    const n = cfg.idx.length, iw = W - pad.l - pad.r, ih = H - pad.t - pad.b, bw = iw / n;
+    let lo = 0, hi = 0;
+    cfg.idx.forEach((_, k) => {
+      let pos = 0, neg = 0;
+      (cfg.stacks || []).forEach((s) => { const v = s.vals[k] || 0; if (v >= 0) pos += v; else neg += v; });
+      hi = Math.max(hi, pos); lo = Math.min(lo, neg);
+      (cfg.lines || []).forEach((l) => { const v = l.vals[k]; if (v != null) { hi = Math.max(hi, v); lo = Math.min(lo, v); } });
+      if (cfg.pairs) [cfg.pairs.a[k], cfg.pairs.b[k]].forEach((v) => { if (v != null) { hi = Math.max(hi, v); lo = Math.min(lo, v); } });
+    });
+    const sc = niceScale(lo, hi, 5), y = (v) => pad.t + ih - (v - sc.lo) / (sc.hi - sc.lo) * ih, x = (k) => pad.l + k * bw;
+    let s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(cfg.aria || cfg.yTitle) + '">';
+    for (let v = sc.lo; v <= sc.hi + 1e-6; v += sc.step) {
+      s += '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (Math.abs(v) < 1e-6 ? "var(--zero)" : "var(--grid)") + '" stroke-width="1"/>';
+      s += '<text x="' + (pad.l - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + te(v) + "</text>";
+    }
+    s += '<text class="ax-t" transform="translate(14,' + (pad.t + ih / 2) + ') rotate(-90)" text-anchor="middle">' + esc(cfg.yTitle) + "</text>";
+    const every = Math.ceil(n / Math.max(4, Math.floor(iw / 58)));
+    cfg.idx.forEach((mi, k) => {
+      if (k % every === 0) s += '<text x="' + (x(k) + bw / 2) + '" y="' + (H - pad.b + 16) + '" text-anchor="middle">' + mShort(M[mi]) + "</text>";
+    });
+    // Trennlinie Ist | Plan
+    const kLI = cfg.idx.indexOf(LI);
+    if (kLI > 0) {
+      s += '<line x1="' + x(kLI) + '" x2="' + x(kLI) + '" y1="' + pad.t + '" y2="' + (pad.t + ih) + '" stroke="var(--ink-3)" stroke-dasharray="3 3"/>';
+      s += '<text x="' + (x(kLI) - 4) + '" y="' + (pad.t + 10) + '" text-anchor="end">Ist</text><text x="' + (x(kLI) + 4) + '" y="' + (pad.t + 10) + '">Plan</text>';
+    }
+    s += '<text class="ax-t" x="' + (pad.l + iw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Monat</text>';
+    if (cfg.selected != null) { const k = cfg.idx.indexOf(cfg.selected); if (k >= 0) s += '<rect class="sel" x="' + x(k) + '" y="' + pad.t + '" width="' + bw + '" height="' + ih + '"/>'; }
+    // Säulen (gestapelt), 2px Lücke, Ende 3px gerundet
+    const gw = Math.max(2, Math.min(34, bw - Math.max(2, bw * 0.28)));
+    cfg.idx.forEach((mi, k) => {
+      let p = 0, q = 0;
+      const cx = x(k) + (bw - gw) / 2;
+      (cfg.stacks || []).forEach((sx, si) => {
+        const v = sx.vals[k] || 0; if (Math.abs(v) < 0.5) return;
+        let y0, y1;
+        if (v >= 0) { y0 = y(p + v); y1 = y(p); p += v; } else { y0 = y(q); y1 = y(q + v); q += v; }
+        const h = Math.max(0, y1 - y0 - 2);
+        s += '<rect x="' + cx + '" y="' + (y0 + 1) + '" width="' + gw + '" height="' + h + '" rx="2" fill="var(' + sx.color + ')"' + (sx.faded && isIst(mi) ? ' fill-opacity="0.55"' : "") + (sx.key ? ' data-k="' + k + '" data-s="' + sx.key + '" class="seg-r" style="cursor:pointer"' : "") + "/>";
+      });
+    });
+    // Plan- und Ist-Säulen nebeneinander
+    if (cfg.pairs) {
+      const g = Math.max(1, Math.min(14, (bw - 4) / 2));
+      const bar = (v, xx, c) => { if (v == null || Math.abs(v) < 0.5) return ""; const y0 = y(Math.max(v, 0)), y1 = y(Math.min(v, 0)); return '<rect x="' + xx + '" y="' + y0 + '" width="' + g + '" height="' + Math.max(1, y1 - y0) + '" rx="2" fill="var(' + c + ')"/>'; };
+      cfg.idx.forEach((_, k) => { const x0 = x(k) + bw / 2, a = cfg.pairs.a[k], b = cfg.pairs.b[k];
+        s += b == null ? bar(a, x0 - g / 2, cfg.pairs.ca) : bar(a, x0 - g - 1, cfg.pairs.ca) + bar(b, x0 + 1, cfg.pairs.cb); });
+    }
+    // Linien
+    (cfg.lines || []).forEach((l) => {
+      let d = "", started = false;
+      cfg.idx.forEach((_, k) => { const v = l.vals[k]; if (v == null) { started = false; return; } d += (started ? "L" : "M") + (x(k) + bw / 2).toFixed(1) + " " + y(v).toFixed(1); started = true; });
+      s += '<path d="' + d + '" fill="none" stroke="var(' + l.color + ')" stroke-width="2" stroke-linejoin="round"' + (l.dash ? ' stroke-dasharray="5 4"' : "") + "/>";
+      if (l.markers) cfg.idx.forEach((_, k) => { const v = l.vals[k]; if (v != null) s += '<circle cx="' + (x(k) + bw / 2) + '" cy="' + y(v) + '" r="3.5" fill="var(' + l.color + ')" stroke="var(--surface)" stroke-width="2"/>'; });
+    });
+    // Trefferflächen je Monat
+    cfg.idx.forEach((mi, k) => { s += '<rect class="hit" data-k="' + k + '" x="' + x(k) + '" y="' + pad.t + '" width="' + bw + '" height="' + ih + '"/>'; });
+    s += "</svg>";
+    el.innerHTML = s;
+    const svg = el.querySelector("svg");
+    svg.addEventListener("mousemove", (e) => {
+      const t = e.target.closest("[data-k]"); if (!t) { hideTip(); return; }
+      const k = +t.getAttribute("data-k"); if (cfg.onHover) showTip(e, cfg.onHover(cfg.idx[k], k));
+    });
+    svg.addEventListener("mouseleave", hideTip);
+    svg.addEventListener("click", (e) => {
+      const seg = e.target.closest(".seg-r"); const t = e.target.closest("[data-k]"); if (!t || !cfg.onClick) return;
+      hideTip(); cfg.onClick(cfg.idx[+t.getAttribute("data-k")], seg ? seg.getAttribute("data-s") : null);
+    });
+  }
+  const legend = (items) => '<div class="legend">' + items.map((it) => '<span><i class="' + (it.line ? "ln" : "") + (it.dash ? " dash" : "") + '" style="' + (it.dash ? "border-color:var(" + it.color + ")" : "background:var(" + it.color + ")") + '"></i>' + esc(it.name) + "</span>").join("") + "</div>";
+  const tipRows = (rows) => "<table>" + rows.map((r) => "<tr><td>" + (r.c ? '<span class="k" style="background:var(' + r.c + ')"></span>' : "") + esc(r.n) + '</td><td class="n">' + r.v + "</td></tr>").join("") + "</table>";
+  const charts = [];
+  function draw(fn) { charts.push(fn); fn(); }
+  let rT = null;
+  window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => charts.forEach((f) => f()), 120); });
+
+  // ---------- Kennzahlen ----------
+  function kpis() {
+    const S = D.saldo; let minE = null, minEi = -1, minW = null, minWi = -1;
+    for (let i = LI; i < M.length; i++) {
+      if (minE === null || S.ende.soll[i] < minE) { minE = S.ende.soll[i]; minEi = i; }
+      if (minW === null || S.worst.soll[i] < minW) { minW = S.worst.soll[i]; minWi = i; }
+    }
+    const k = (l, v, sub, t, neg) => '<div class="kpi"' + tipA(t) + '><div class="l">' + esc(l) + '</div><div class="v' + (neg ? " neg" : "") + '">' + v + '</div><div class="s">' + esc(sub) + "</div></div>";
+    return '<div class="kpis">' +
+      k("Kontostand Qonto", teU(D.meta.kontostand), "nach der letzten Buchung bis " + de(D.meta.ist_stand), "Guthaben auf dem Geschäftskonto Qonto laut letzter Buchung, aus dem Qonto-Konnektor.") +
+      k("Tiefstes Guthaben am Monatsende", teU(minE), mName(M[minEi]), "Kleinstes geplantes Guthaben am Monatsende ab dem laufenden Monat bis Juli 2031. Plan = Kontostand plus geplante Einzahlungen minus geplante Auszahlungen, brutto.", minE < 0) +
+      k("Schlechtester Worst Case", teU(minW), mName(M[minWi]), "Worst Case = Guthaben am Monatsanfang minus alle Auszahlungen des Monats, bevor der erste Kunde zahlt. Negativ heißt: in diesem Monat braucht FEG die Kundenzahlungen, bevor alle Zahlungen abgehen.", minW < 0) +
+      k("Rückstände aus Vormonaten", S.rueckstand_tsd == null ? "–" : nf0.format(S.rueckstand_tsd) + " T€", "im Plan nachgezahlt im " + mName(D.meta.laufend), S.rueckstand_text || "") +
+      "</div>";
+  }
+
+  // ---------- Übersicht ----------
+  function viewUeb() {
+    const v = $("#view");
+    v.innerHTML = kpis() +
+      '<div class="card"><div class="ch"><h2>Guthaben Geschäftskonto am Monatsende</h2><span class="sub">bis ' + mName(M[LI - 1]) + " Ist laut Qonto, danach Plan. Klick auf einen Monat öffnet die Details.</span></div>" +
+      legend([{ name: "Guthaben am Monatsende", color: "--s1", line: true }, { name: "Worst Case (alle Auszahlungen vor der ersten Kundenzahlung)", color: "--s2", dash: true }]) +
+      '<div class="chart" id="c1"></div></div>' +
+      '<div class="card"><div class="ch"><h2>Auszahlungen je Kostenblock und Einzahlungen</h2><span class="sub">Säulen Auszahlungen brutto, Linie Einzahlungen brutto. Klick auf eine Säule öffnet den Monat mit diesem Block.</span></div>' +
+      legend(D.bloecke.map((b) => ({ name: b.name, color: b.color })).concat([{ name: "Einzahlungen", color: "--ink", line: true }])) +
+      '<div class="chart" id="c2"></div></div>' +
+      '<div id="drill"></div>';
+    const idx = fenster();
+    draw(() => chart({ el: $("#c1"), idx, yTitle: "Guthaben in T€", selected: M.indexOf(st.sel), height: 280,
+      lines: [{ name: "Guthaben", color: "--s1", vals: idx.map((i) => wert(D.saldo.ende, i)), markers: true }, { name: "Worst Case", color: "--s2", dash: true, vals: idx.map((i) => wert(D.saldo.worst, i)) }],
+      onHover: (i) => "<h4>" + mName(M[i]) + " · " + artText(i) + "</h4>" + tipRows([
+        { n: "Guthaben am Monatsanfang", v: eur0(wert(D.saldo.anfang, i)) },
+        { n: "plus Einzahlungen", v: eur0(wert(D.saldo.ein, i)) },
+        { n: "minus Auszahlungen", v: eur0(-wert(D.saldo.aus, i)) },
+        { n: "Guthaben am Monatsende", v: eur0(wert(D.saldo.ende, i)), c: "--s1" },
+        { n: "Worst Case", v: eur0(wert(D.saldo.worst, i)), c: "--s2" }]) +
+        (isIst(i) && D.saldo.tief.ist[i] != null ? '<div class="note">Tatsächlich tiefster Kontostand ' + eur0(D.saldo.tief.ist[i]) + " am " + esc(D.saldo.tief_tag[i] || "") + "</div>" : "") +
+        "",
+      onClick: (i) => { st.sel = M[i]; st.pos = null; st.open = new Set(); render(); } }));
+    draw(() => chart({ el: $("#c2"), idx, yTitle: "Ein- und Auszahlungen in T€", selected: M.indexOf(st.sel), height: 320,
+      stacks: D.bloecke.map((b) => ({ key: b.key, name: b.name, color: b.color, vals: idx.map((i) => b.kat.reduce((a, c) => a + wert(KAT[c], i), 0)) })),
+      lines: [{ name: "Einzahlungen", color: "--ink", vals: idx.map((i) => wert(D.saldo.ein, i)), markers: true }],
+      onHover: (i) => "<h4>" + mName(M[i]) + " · " + artText(i) + "</h4>" + tipRows(D.bloecke.map((b) => ({ n: b.name, c: b.color, v: eur0(b.kat.reduce((a, c) => a + wert(KAT[c], i), 0)) })).concat([{ n: "Summe Auszahlungen", v: eur0(wert(D.saldo.aus, i)) }, { n: "Einzahlungen", v: eur0(wert(D.saldo.ein, i)) }])),
+      onClick: (i, key) => { st.sel = M[i]; st.pos = null; st.open = new Set(key ? D.bloecke.find((b) => b.key === key).kat : []); render(); $("#drill").scrollIntoView({ behavior: "smooth", block: "start" }); } }));
+    drill();
+  }
+
+  function drill() {
+    const el = $("#drill"); if (!el) return;
+    if (st.pos) return posDetail(el);
+    const i = M.indexOf(st.sel), ist = i < LI, lauf = i === LI;
+    let h = '<div class="crumb">Übersicht › <b>' + mName(st.sel) + "</b></div>";
+    h += '<div class="card"><div class="ch"><h2>' + mName(st.sel) + "</h2><span class=\"sub\">" + (ist ? "abgeschlossen: Plan gegen Ist (Qonto)" : lauf ? "laufender Monat: Plan, Ist bis " + de(D.meta.ist_stand) : "Plan") + ". Kategorie aufklappen, Position anklicken für Einzelzahlungen.</span></div>";
+    h += '<div class="scrollx"><table class="t"><thead><tr><th>Kategorie und Position</th><th class="n"' + tipA("Plan des Monats brutto. Im laufenden Monat der höhere Wert aus Ist und Plan, dazu Rückstände aus Vormonaten.") + '>Plan</th><th class="n"' + tipA("Zahlungen laut Qonto im Monat, brutto.") + '>Ist</th><th class="n"' + (lauf ? tipA("Plan minus Ist: was im laufenden Monat laut Plan noch eingehen oder abgehen soll.") + ">noch offen laut Plan" : tipA("Ist minus Plan. Bei Auszahlungen heißt ein negativer Wert: weniger gezahlt als geplant.") + ">Ist ./. Plan") + "</th></tr></thead><tbody>";
+    const row = (cls, label, so, is, attrs, saldo) => '<tr class="' + cls + '"' + (attrs || "") + "><td>" + label + '</td><td class="n">' + eur0(so) + '</td><td class="n">' + (i <= LI ? eur0(is || 0) : "") + '</td><td class="n">' + (ist ? eur0((is || 0) - so) : lauf && !saldo ? eur0(so - (is || 0)) : "") + "</td></tr>";
+    const ein = D.kategorien.filter((k) => k.code[0] === "E");
+    h += row("k1", "Einzahlungen", D.saldo.ein.soll[i], D.saldo.ein.ist[i]);
+    ein.forEach((k) => { h += katRows(k, i, row); });
+    h += row("k1", "Auszahlungen", D.saldo.aus.soll[i], D.saldo.aus.ist[i]);
+    D.bloecke.forEach((b) => {
+      const so = b.kat.reduce((a, c) => a + KAT[c].soll[i], 0), is = b.kat.reduce((a, c) => a + (KAT[c].ist[i] || 0), 0);
+      h += row("k1", '<span class="k" style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(' + b.color + ');margin-right:8px"></span>' + esc(b.name), so, is);
+      b.kat.forEach((c) => { h += katRows(KAT[c], i, row); });
+    });
+    h += row("k1", "Guthaben am Monatsende" + (lauf ? " (Ist: Kontostand " + de(D.meta.ist_stand) + ")" : ""), D.saldo.ende.soll[i], D.saldo.ende.ist[i], "", true);
+    h += "</tbody></table></div></div>";
+    el.innerHTML = h;
+    el.querySelectorAll("tr[data-kat]").forEach((tr) => tr.addEventListener("click", () => { const c = tr.getAttribute("data-kat"); st.open.has(c) ? st.open.delete(c) : st.open.add(c); drill(); }));
+    el.querySelectorAll("tr[data-pos]").forEach((tr) => tr.addEventListener("click", () => { st.pos = tr.getAttribute("data-pos"); st.posM = st.sel; drill(); el.scrollIntoView({ behavior: "smooth", block: "start" }); }));
+  }
+  function katRows(k, i, row) {
+    const ps = posOfKat(k.code), open = st.open.has(k.code);
+    if (ps.length === 1) return row("k2 click", esc(ps[0].name), ps[0].soll[i], ps[0].ist[i], ' data-pos="' + esc(ps[0].name) + '" tabindex="0"');
+    let h = row("k2 click", '<span class="tog">' + (open ? "▾" : "▸") + "</span>" + esc(k.name), k.soll[i], k.ist[i], ' data-kat="' + k.code + '" tabindex="0"');
+    if (open) ps.forEach((p) => { h += row("k3 click", esc(p.name), p.soll[i], p.ist[i], ' data-pos="' + esc(p.name) + '" tabindex="0"'); });
+    return h;
+  }
+
+  function posDetail(el) {
+    const p = POS[st.pos], idx = fenster(), m = st.posM || st.sel, i = M.indexOf(m);
+    const back = '<button id="bk">' + mName(st.sel) + "</button>";
+    let h = '<div class="crumb">Übersicht › ' + back + " › <b>" + esc(p.name) + "</b></div>";
+    h += '<div class="card"><div class="ch"><h2>' + esc(p.name) + '</h2><span class="sub">' + esc(KAT[p.kat].name) + " (" + p.kat + ")</span></div>";
+    h += '<div class="info"><div>Grundlage</div><div>' + esc(p.info.grundlage) + "</div><div>Zahlungen</div><div>" + esc(p.info.zahlungen) + "</div>" + (p.info.erklaerung ? "<div>Erklärung</div><div>" + esc(p.info.erklaerung) + "</div>" : "") + "</div>";
+    h += legend([{ name: "Plan", color: "--s1" }, { name: "Ist (Qonto)", color: "--s3" }]) + '<div class="chart" id="cp"></div><p class="hint">Klick auf einen Monat zeigt die Einzelzahlungen.</p></div>';
+    h += '<div class="card"><div class="ch"><h2>Zahlungen ' + mName(m) + "</h2><span class=\"sub\">Plan " + eur0(p.soll[i]) + (i <= LI ? " · Ist " + eur0(p.ist[i] || 0) : "") + "</span></div>";
+    const ib = (D.ist_buchungen[p.name] || {})[m] || [];
+    const pz = ((D.plan_zk[p.name] || {})[m]) || [];
+    if (ib.length) {
+      h += "<h3 style=\"margin:6px 0\">Ist laut Qonto</h3><div class=\"scrollx\"><table class=\"t\"><thead><tr><th>Datum</th><th>Zahlungspartner</th><th>Verwendungszweck</th><th class=\"n\">Betrag</th></tr></thead><tbody>" +
+        ib.map((b) => "<tr><td>" + esc(b.d.length === 10 ? de(b.d) : mName(m)) + "</td><td>" + esc(b.p) + "</td><td>" + esc(b.t) + '</td><td class="n' + (b.b < 0 ? " neg" : "") + '">' + eur2(b.b) + "</td></tr>").join("") + "</tbody></table></div>";
+    }
+    if (pz.length) {
+      h += "<h3 style=\"margin:12px 0 6px\">Geplante Zahlungen laut Zahlkalender</h3><div class=\"scrollx\"><table class=\"t\"><thead><tr><th>fällig</th><th>Zahlung</th><th class=\"n\">Betrag</th></tr></thead><tbody>" +
+        pz.map((b) => "<tr><td>" + esc(de(b.d)) + (b.d.slice(0, 7) < D.meta.laufend ? ' <span class="badge ann">überfällig</span>' : "") + "</td><td>" + esc(b.t) + '</td><td class="n">' + eur2(b.b) + "</td></tr>").join("") + "</tbody></table></div>";
+    }
+    if (!ib.length && !pz.length) h += '<p class="hint">' + (p.soll[i] ? "Planwert aus der Regel der Position (" + esc(p.info.zahlungen) + "), keine Einzelzahlungen hinterlegt." : "Keine Zahlungen in diesem Monat.") + "</p>";
+    if (p.maske) h += '<p class="hint">Personalzahlungen stehen hier nur als Summe.</p>';
+    h += "</div>";
+    el.innerHTML = h;
+    $("#bk").addEventListener("click", () => { st.pos = null; drill(); });
+    const istV = idx.map((j) => (j <= LI ? (p.ist[j] || 0) : null));
+    draw(() => { if (!$("#cp")) return; chart({ el: $("#cp"), idx, yTitle: "T€", height: 230, selected: i,
+      pairs: { a: idx.map((j) => p.soll[j]), b: istV, ca: "--s1", cb: "--s3" },
+      onHover: (j) => "<h4>" + mName(M[j]) + "</h4>" + tipRows([{ n: "Plan", c: "--s1", v: eur0(p.soll[j]) }].concat(j <= LI ? [{ n: "Ist (Qonto)", c: "--s3", v: eur0(p.ist[j] || 0) }] : [])),
+      onClick: (j) => { st.posM = M[j]; drill(); } }); });
+  }
+  // ---------- Kapitaldienst ----------
+  const FIN = ["VR Bank", "Targobank", "Verkäuferdarlehen Bagh", "GEFA, AFL, Comco"];
+  function kdAktiv() { const f = st.fin || new Set(FIN); return D.vertraege.filter((v) => f.has(v.finanzierer) && (!st.vertrag || st.vertrag === v.id)); }
+  function kdMonat(vs, i) {
+    const m = M[i]; let z = 0, t = 0, n = 0, rows = [];
+    vs.forEach((v) => v.plan.forEach((p) => { if (p.monat === m) { z += p.zins; t += p.tilgung; n += p.neben; rows.push({ v, p }); } }));
+    return { z, t, n, rows };
+  }
+  function restEnde(v, i) {
+    const m = M[i]; let r = null;
+    v.plan.forEach((p) => { if (p.monat <= m) r = p.rest; });
+    if (r === null) return v.plan.length && v.plan[0].monat > m ? v.rest_start : 0;
+    return r;
+  }
+  function viewKd() {
+    if (!st.fin) st.fin = new Set(FIN);
+    const vs = kdAktiv(), idx = fenster().filter((i) => i >= M.indexOf("2026-11"));
+    const i12 = [...Array(12).keys()].map((k) => LI + k).filter((i) => i < M.length);
+    let z12 = 0, t12 = 0, n12 = 0; i12.forEach((i) => { const r = kdMonat(vs, i); z12 += r.z; t12 += r.t; n12 += r.n; });
+    let zAll = 0; vs.forEach((v) => v.plan.forEach((p) => { if (p.monat >= D.meta.laufend) zAll += p.zins; }));
+    const restHeute = vs.reduce((a, v) => a + restEnde(v, LI - 1), 0);
+    const finColor = (f) => SLOT[FIN.indexOf(f)];
+    let h = '<div class="controls" style="padding-top:4px"><div class="ctl"><span>Finanzierer</span><div class="chips">' + FIN.map((f) => '<button class="chip' + (st.fin.has(f) ? "" : " off") + '" data-fin="' + esc(f) + '"><i class="sw" style="background:var(' + finColor(f) + ')"></i>' + esc(f) + "</button>").join("") + "</div></div>" +
+      '<div class="ctl"><span>Vertrag</span><select id="vsel"><option value="">alle gewählten</option>' + D.vertraege.filter((v) => st.fin.has(v.finanzierer)).map((v) => '<option value="' + esc(v.id) + '"' + (st.vertrag === v.id ? " selected" : "") + ">" + esc(v.position) + "</option>").join("") + "</select></div></div>";
+    const k = (l, v, sub, t) => '<div class="kpi"' + tipA(t) + '><div class="l">' + esc(l) + '</div><div class="v">' + v + '</div><div class="s">' + esc(sub) + "</div></div>";
+    h += '<div class="kpis">' + k("Restschuld vor den offenen Raten", teU(restHeute), "Stand Ende " + mName(M[LI - 1]), "Summe der Restschulden der gewählten Verträge. Darlehen: Restschuld laut Tilgungsplan bzw. Barwert der offenen Raten zum Sollzins. Verkäuferdarlehen ohne gestundete Zinsen. Ablösen: Ablösebetrag netto.") +
+      k("Kapitaldienst nächste 12 Monate", teU(z12 + t12 + n12), mName(M[LI]) + " bis " + mName(M[i12[i12.length - 1]]), "Zins, Tilgung, Entgelte und USt der gewählten Verträge in den Monaten, in denen der Plan die Zahlung vorsieht. Überfällige Raten zählen im laufenden Monat.") +
+      k("davon Zins", teU(z12), "Tilgung " + teU(t12) + " · Entgelte und USt " + teU(n12), "Zinsanteil der Raten. Targobank: aus dem rechnerischen Sollzins je Vertrag, VR Bank: laut Tilgungsplan bzw. Zinsanpassung.") +
+      k("Zins bis Juli 2031", teU(zAll), "ab " + mName(D.meta.laufend) + ", Planungshorizont", "Summe der Zinsanteile aller offenen Raten der gewählten Verträge bis zum Ende des Planungshorizonts 07/2031.") + "</div>";
+    h += '<div class="card"><div class="ch"><h2>Kapitaldienst je Monat: Tilgung, Zins, Entgelte und USt</h2><span class="sub">Klick auf einen Monat zeigt die Raten je Vertrag.</span></div>' +
+      legend([{ name: "Tilgung", color: "--s1" }, { name: "Zins", color: "--s2" }, { name: "Entgelte und USt", color: "--s3" }]) + '<div class="chart" id="k1"></div></div>';
+    h += '<div class="card"><div class="ch"><h2>Restschuld am Monatsende je Finanzierer</h2><span class="sub">nach den im Plan vorgesehenen Zahlungen</span></div>' +
+      legend(FIN.filter((f) => st.fin.has(f)).map((f) => ({ name: f, color: finColor(f) }))) + '<div class="chart" id="k2"></div></div>';
+    h += '<div id="kdd"></div>';
+    $("#view").innerHTML = h;
+    $("#view").querySelectorAll("[data-fin]").forEach((b) => b.addEventListener("click", () => { const f = b.getAttribute("data-fin"); if (st.fin.has(f)) { if (st.fin.size > 1) st.fin.delete(f); } else st.fin.add(f); st.vertrag = null; render(); }));
+    $("#vsel").addEventListener("change", (e) => { st.vertrag = e.target.value || null; render(); });
+    draw(() => chart({ el: $("#k1"), idx, yTitle: "Kapitaldienst in T€", height: 290, selected: st.kdM != null ? M.indexOf(st.kdM) : null,
+      stacks: [{ key: "t", color: "--s1", vals: idx.map((i) => kdMonat(vs, i).t) }, { key: "z", color: "--s2", vals: idx.map((i) => kdMonat(vs, i).z) }, { key: "n", color: "--s3", vals: idx.map((i) => kdMonat(vs, i).n) }],
+      onHover: (i) => { const r = kdMonat(vs, i); return "<h4>" + mName(M[i]) + "</h4>" + tipRows([{ n: "Tilgung", c: "--s1", v: eur0(r.t) }, { n: "Zins", c: "--s2", v: eur0(r.z) }, { n: "Entgelte und USt", c: "--s3", v: eur0(r.n) }, { n: "Summe", v: eur0(r.t + r.z + r.n) }]) + (i === LI ? '<div class="note">enthält überfällige Raten aus Vormonaten</div>' : ""); },
+      onClick: (i) => { st.kdM = M[i]; st.vertrag = st.vertrag; kdDetail(); $("#kdd").scrollIntoView({ behavior: "smooth", block: "start" }); } }));
+    draw(() => chart({ el: $("#k2"), idx, yTitle: "Restschuld in T€", height: 260,
+      stacks: FIN.filter((f) => st.fin.has(f)).map((f) => ({ color: finColor(f), vals: idx.map((i) => vs.filter((v) => v.finanzierer === f).reduce((a, v) => a + restEnde(v, i), 0)) })),
+      onHover: (i) => "<h4>Restschuld Ende " + mName(M[i]) + "</h4>" + tipRows(FIN.filter((f) => st.fin.has(f)).map((f) => ({ n: f, c: finColor(f), v: eur0(vs.filter((v) => v.finanzierer === f).reduce((a, v) => a + restEnde(v, i), 0)) }))),
+      onClick: (i) => { st.kdM = M[i]; kdDetail(); } }));
+    kdDetail();
+  }
+  function kdDetail() {
+    const el = $("#kdd"); if (!el) return;
+    const vs = kdAktiv();
+    if (st.vertrag) {
+      const v = D.vertraege.find((x) => x.id === st.vertrag);
+      let h = '<div class="crumb"><button id="kdAlle">alle Verträge</button> › <b>' + esc(v.position) + '</b></div><div class="card"><div class="ch"><h2>' + esc(v.position) + '</h2><span class="sub">' + esc(v.finanzierer) + " · " + esc(v.art) + " " + (v.annahme ? '<span class="badge ann">Zinsanteil rechnerisch</span>' : '<span class="badge fix">laut Vertrag</span>') + "</span></div>";
+      h += '<div class="info"><div>Zins</div><div>' + esc(v.zins_text) + "</div><div>Restschuld</div><div>" + eur2(v.rest_start) + " (" + esc(v.rest_start_text) + ")</div>" + (v.hinweis ? "<div>Hinweis</div><div>" + esc(v.hinweis) + "</div>" : "") + "</div>";
+      h += '<div class="scrollx"><table class="t"><thead><tr><th>fällig</th><th>im Plan gezahlt</th><th class="n">Zahlung</th><th class="n">Zins</th><th class="n">Tilgung</th><th class="n">Entgelte und USt</th><th class="n">Restschuld danach</th></tr></thead><tbody>' +
+        v.plan.map((p) => "<tr><td>" + mName(p.faellig) + (p.faellig < D.meta.laufend && !p.ist ? ' <span class="badge ann">überfällig</span>' : "") + "</td><td>" + mName(p.monat) + (p.ist ? ' <span class="badge ist">Ist</span>' : "") + '</td><td class="n">' + eur2(p.zahlung) + '</td><td class="n">' + eur2(p.zins) + '</td><td class="n">' + eur2(p.tilgung) + '</td><td class="n">' + eur2(p.neben) + '</td><td class="n">' + eur2(p.rest) + "</td></tr>").join("") +
+        "</tbody></table></div></div>";
+      el.innerHTML = h; $("#kdAlle").addEventListener("click", () => { st.vertrag = null; render(); }); return;
+    }
+    const m = st.kdM;
+    let h = '<div class="card"><div class="ch"><h2>' + (m ? "Raten " + mName(m) : "Verträge") + '</h2><span class="sub">' + (m ? "je Vertrag im Plan-Monat. " : "") + "Klick auf einen Vertrag zeigt den Zahlungsplan mit Zins und Tilgung.</span></div>";
+    h += '<div class="scrollx"><table class="t"><thead><tr><th>Vertrag</th><th>Finanzierer</th><th class="n">Sollzins p. a.</th><th class="n">Restschuld Ende ' + MK[+M[LI - 1].slice(5, 7) - 1] + " " + M[LI - 1].slice(0, 4) + "</th>" +
+      (m ? '<th class="n">Zahlung</th><th class="n">Zins</th><th class="n">Tilgung</th><th class="n">Entgelte und USt</th>' : '<th class="n">Zins ab ' + mShort(D.meta.laufend) + '</th><th class="n">Tilgung ab ' + mShort(D.meta.laufend) + "</th><th>letzte Zahlung</th>") + "</tr></thead><tbody>";
+    let sum = [0, 0, 0, 0, 0];
+    vs.forEach((v) => {
+      const r0 = restEnde(v, LI - 1);
+      let cells;
+      if (m) {
+        const ps = v.plan.filter((p) => p.monat === m); if (!ps.length) return;
+        const a = ps.reduce((x, p) => [x[0] + p.zahlung, x[1] + p.zins, x[2] + p.tilgung, x[3] + p.neben], [0, 0, 0, 0]);
+        sum = [sum[0] + r0, sum[1] + a[0], sum[2] + a[1], sum[3] + a[2], sum[4] + a[3]];
+        cells = a.map((x) => '<td class="n">' + eur0(x) + "</td>").join("");
+      } else {
+        const fut = v.plan.filter((p) => p.monat >= D.meta.laufend);
+        const z = fut.reduce((x, p) => x + p.zins, 0), t = fut.reduce((x, p) => x + p.tilgung, 0);
+        sum = [sum[0] + r0, sum[1] + z, sum[2] + t, 0, 0];
+        cells = '<td class="n">' + eur0(z) + '</td><td class="n">' + eur0(t) + "</td><td>" + (v.plan.length ? mName(v.plan[v.plan.length - 1].faellig) : "") + "</td>";
+      }
+      h += '<tr class="click" tabindex="0" data-v="' + esc(v.id) + '"><td>' + esc(v.position) + "</td><td>" + esc(v.finanzierer) + '</td><td class="n"' + tipA(v.zins_text) + ">" + (v.zins_pa == null ? "–" : nf2.format(v.zins_pa) + " %") + (v.annahme && v.zins_pa != null ? " *" : "") + '</td><td class="n">' + eur0(r0) + "</td>" + cells + "</tr>";
+    });
+    h += '<tr class="k1"><td>Summe</td><td></td><td></td><td class="n">' + eur0(sum[0]) + "</td>" + (m ? [1, 2, 3, 4].map((j) => '<td class="n">' + eur0(sum[j]) + "</td>").join("") : '<td class="n">' + eur0(sum[1]) + '</td><td class="n">' + eur0(sum[2]) + "</td><td></td>") + "</tr>";
+    h += '</tbody></table></div><p class="hint">* Sollzins rechnerisch aus den Vertragskonditionen der Targobank (Finanzierungsbetrag, Rate, Laufzeit, Schlusszahlung), nominal pro Jahr. Mit der Maus auf den Zinssatz zeigen für die Herleitung.</p></div>';
+    el.innerHTML = h;
+    el.querySelectorAll("tr[data-v]").forEach((tr) => tr.addEventListener("click", () => { st.vertrag = tr.getAttribute("data-v"); render(); $("#kdd").scrollIntoView({ behavior: "smooth", block: "start" }); }));
+  }
+
+  // ---------- Kunden ----------
+  function viewKu() {
+    const idx = fenster(), K = D.kunden;
+    const ek = KAT["E1"];
+    let h = '<div class="card"><div class="ch"><h2>Zahlungseingänge Kunden je Monat</h2><span class="sub">Säulen: Planwerte je Kunde brutto (Blatt Planung, Zeilen 6 bis 13). Linie: Ist Kundenzahlungen laut Qonto bis ' + mName(M[LI - 1]) + ".</span></div>" +
+      legend(K.map((k, j) => ({ name: k.name, color: SLOT[j % 8] })).concat([{ name: "Ist Kundenzahlungen (Qonto)", color: "--ink", line: true }])) + '<div class="chart" id="u1"></div>' +
+      '<p class="hint">Ein leerer Monat in einer Kundenzeile heißt: dort gilt die Prognose der Auftragspipeline. Der Plan rechnet im Monat mit der Summe der Kundenzeilen.</p></div>';
+    h += '<div class="card"><div class="ch"><h2>Planwerte je Kunde, T€ brutto</h2></div><div class="scrollx"><table class="t matrix"><thead><tr><th>Kunde</th>' + idx.map((i) => '<th class="n' + (i < LI ? " istm" : "") + '">' + mShort(M[i]) + "</th>").join("") + "</tr></thead><tbody>" +
+      K.map((k) => "<tr><td>" + esc(k.name) + "</td>" + idx.map((i) => '<td class="n">' + (k.werte[i] == null ? "" : te(k.werte[i])) + "</td>").join("") + "</tr>").join("") +
+      '<tr class="k1"><td>Plan im Liquiditätsplan (Summe oder Prognose)</td>' + idx.map((i) => '<td class="n">' + te(ek.soll[i]) + "</td>").join("") + "</tr>" +
+      '<tr><td>Ist Kundenzahlungen (Qonto)</td>' + idx.map((i) => '<td class="n">' + (i <= LI ? te(ek.ist[i] || 0) : "") + "</td>").join("") + "</tr>" +
+      "</tbody></table></div></div>";
+    $("#view").innerHTML = h;
+    draw(() => chart({ el: $("#u1"), idx, yTitle: "Zahlungseingänge in T€", height: 320,
+      stacks: K.map((k, j) => ({ color: SLOT[j % 8], vals: idx.map((i) => k.werte[i] || 0) })),
+      lines: [{ color: "--ink", vals: idx.map((i) => (i < LI ? (ek.ist[i] || 0) : null)), markers: true }],
+      onHover: (i) => "<h4>" + mName(M[i]) + "</h4>" + tipRows(K.map((k, j) => ({ n: k.name, c: SLOT[j % 8], v: k.werte[i] == null ? "leer" : eur0(k.werte[i]) })).concat([{ n: "Plan im Liquiditätsplan", v: eur0(ek.soll[i]) }]).concat(i <= LI ? [{ n: "Ist (Qonto)", v: eur0(ek.ist[i] || 0) }] : [])),
+      onClick: (i) => { st.tab = "ueb"; st.sel = M[i]; st.pos = "Zahlungseingänge Kunden"; st.posM = M[i]; render(); } }));
+  }
+
+  // ---------- Tabelle ----------
+  function viewTab() {
+    const idx = fenster();
+    let h = '<div class="card"><div class="ch"><h2>Liquiditätsplan, T€ brutto</h2><span class="sub">Abgeschlossene Monate Ist laut Qonto, ab ' + mName(D.meta.laufend) + " Plan. Kategorie aufklappen, Position anklicken für Details.</span></div>";
+    h += '<div class="scrollx"><table class="t matrix"><thead><tr><th>Zeile</th>' + idx.map((i) => '<th class="n' + (i < LI ? " istm" : "") + '"' + tipA(mName(M[i]) + ": " + artText(i)) + ">" + mShort(M[i]) + "<br>" + (i < LI ? "Ist" : "Plan") + "</th>").join("") + "</tr></thead><tbody>";
+    const line = (cls, label, o, attrs) => '<tr class="' + cls + '"' + (attrs || "") + "><td>" + label + "</td>" + idx.map((i) => { const v = wert(o, i); return '<td class="n' + (v < -0.5 && cls === "k1" ? " neg" : "") + '">' + te(v) + "</td>"; }).join("") + "</tr>";
+    h += line("k1", "Guthaben am Monatsanfang", D.saldo.anfang);
+    h += line("k1", "Einzahlungen", D.saldo.ein);
+    D.kategorien.filter((k) => k.code[0] === "E").forEach((k) => { h += matKat(k, line); });
+    h += line("k1", "Auszahlungen", D.saldo.aus);
+    D.kategorien.filter((k) => k.code[0] === "A").forEach((k) => { h += matKat(k, line); });
+    h += line("k1", "Guthaben am Monatsende", D.saldo.ende);
+    h += line("k1", "Worst Case", D.saldo.worst);
+    h += "</tbody></table></div></div>";
+    $("#view").innerHTML = h;
+    $("#view").querySelectorAll("tr[data-kat]").forEach((tr) => tr.addEventListener("click", () => { const c = tr.getAttribute("data-kat"); st.open.has(c) ? st.open.delete(c) : st.open.add(c); viewTab(); }));
+    $("#view").querySelectorAll("tr[data-pos]").forEach((tr) => tr.addEventListener("click", () => { st.tab = "ueb"; st.pos = tr.getAttribute("data-pos"); st.posM = st.sel; render(); setTimeout(() => $("#drill").scrollIntoView({ block: "start" }), 50); }));
+  }
+  function matKat(k, line) {
+    const ps = posOfKat(k.code), open = st.open.has(k.code);
+    if (ps.length === 1) return line("k2 click", esc(k.name), k, ' data-pos="' + esc(ps[0].name) + '" tabindex="0"');
+    let h = line("k2 click", '<span class="tog">' + (open ? "▾" : "▸") + "</span>" + esc(k.name), k, ' data-kat="' + k.code + '" tabindex="0"');
+    if (open) ps.forEach((p) => { h += line("k3 click", esc(p.name), p, ' data-pos="' + esc(p.name) + '" tabindex="0"'); });
+    return h;
+  }
+
+  // ---------- Rahmen ----------
+  function render() {
+    charts.length = 0; hideTip();
+    document.querySelectorAll(".nav button").forEach((b) => b.classList.toggle("on", b.getAttribute("data-tab") === st.tab));
+    const opts = [[12, "12 Monate"], [24, "24 Monate"], [0, "bis Juli 2031"]];
+    $("#zr").innerHTML = opts.map(([v, l]) => '<button data-zr="' + v + '"' + (st.zr === v ? ' class="on"' : "") + ">" + l + "</button>").join("");
+    $("#zr").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { st.zr = +b.getAttribute("data-zr"); store("liq_zr", String(st.zr)); render(); }));
+    $("#hinweisIst").innerHTML = '<span class="sub" style="font-size:12.5px;color:var(--ink-2)">Alle Beträge brutto (mit Umsatzsteuer, wo sie anfällt). Negative Werte in Klammern. Ab August 2026, Ist bis ' + de(D.meta.ist_stand) + ".</span>";
+    if (st.tab === "ueb") viewUeb(); else if (st.tab === "kd") viewKd(); else if (st.tab === "ku") viewKu(); else viewTab();
+  }
+  function openApp() {
+    prep();
+    const z = load("liq_zr"); if (z !== null && [0, 12, 24].includes(+z)) st.zr = +z;
+    $("#gate").hidden = true; $("#app").hidden = false;
+    document.querySelectorAll(".nav button").forEach((b) => b.addEventListener("click", () => { st.tab = b.getAttribute("data-tab"); render(); }));
+    render();
+  }
+  $("#gateForm").addEventListener("submit", (e) => { e.preventDefault(); tryOpen($("#pw").value, false); });
+  if (PLAIN) { D = PLAIN; openApp(); }
+  else { const s = load("ap_pw"); if (s) { $("#rem").checked = true; tryOpen(s, true); } }
+})();
+</script>
