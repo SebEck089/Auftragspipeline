@@ -170,6 +170,7 @@ table.t th.sortable { cursor: pointer; }
       <button data-tab="ueb" class="on">Übersicht</button>
       <button data-tab="kd">Kapitaldienst</button>
       <button data-tab="ku">Kunden</button>
+      <button data-tab="in" id="navIn">Serienkunde</button>
       <button data-tab="tab">Tabelle</button>
     </div>
     <div class="controls">
@@ -240,6 +241,7 @@ const PLAIN = __PLAIN__;
   let M = [], LI = 0, POS = {}, KAT = {}, BLK = {};
   function prep() {
     M = D.monate; LI = M.indexOf(D.meta.laufend);
+    if (D.innio && document.getElementById("navIn")) document.getElementById("navIn").textContent = D.innio.kunde;
     D.positionen.forEach((p) => { POS[p.name] = p; });
     D.kategorien.forEach((k) => { KAT[k.code] = k; });
     D.bloecke.forEach((b, i) => { b.color = SLOT[i]; b.kat.forEach((c) => { BLK[c] = b; }); });
@@ -485,11 +487,11 @@ const PLAIN = __PLAIN__;
     const restHeute = vs.reduce((a, v) => a + restEnde(v, LI - 1), 0);
     const finColor = (f) => SLOT[FIN.indexOf(f)];
     let h = '<div class="controls" style="padding-top:4px"><div class="ctl"><span>Finanzierer</span><div class="chips">' + FIN.map((f) => '<button class="chip' + (st.fin.has(f) ? "" : " off") + '" data-fin="' + esc(f) + '"><i class="sw" style="background:var(' + finColor(f) + ')"></i>' + esc(f) + "</button>").join("") + "</div></div>" +
-      '<div class="ctl"><span>Vertrag</span><select id="vsel"><option value="">alle gewählten</option>' + D.vertraege.filter((v) => st.fin.has(v.finanzierer)).map((v) => '<option value="' + esc(v.id) + '"' + (st.vertrag === v.id ? " selected" : "") + ">" + esc(v.position) + "</option>").join("") + "</select></div></div>";
+      '<div class="ctl"><span>Vertrag</span><select id="vsel"><option value="">alle gewählten</option>' + D.vertraege.filter((v) => st.fin.has(v.finanzierer)).map((v) => '<option value="' + esc(v.id) + '"' + (st.vertrag === v.id ? " selected" : "") + ">" + esc(v.name || v.position) + "</option>").join("") + "</select></div></div>";
     const k = (l, v, sub, t) => '<div class="kpi"' + tipA(t) + '><div class="l">' + esc(l) + '</div><div class="v">' + v + '</div><div class="s">' + esc(sub) + "</div></div>";
     h += '<div class="kpis">' + k("Restschuld vor den offenen Raten", teU(restHeute), "Stand Ende " + mName(M[LI - 1]), "Summe der Restschulden der gewählten Verträge. Darlehen: Restschuld laut Tilgungsplan bzw. Barwert der offenen Raten zum Sollzins. Verkäuferdarlehen ohne gestundete Zinsen. Ablösen: Ablösebetrag netto.") +
       k("Kapitaldienst nächste 12 Monate", teU(z12 + t12 + n12), mName(M[LI]) + " bis " + mName(M[i12[i12.length - 1]]), "Zins, Tilgung, Entgelte und USt der gewählten Verträge in den Monaten, in denen der Plan die Zahlung vorsieht. Überfällige Raten zählen im laufenden Monat.") +
-      k("davon Zins", teU(z12), "Tilgung " + teU(t12) + " · Entgelte und USt " + teU(n12), "Zinsanteil der Raten. Targobank: aus dem rechnerischen Sollzins je Vertrag, VR Bank: laut Tilgungsplan bzw. Zinsanpassung.") +
+      k("davon Zins", teU(z12), "Tilgung " + teU(t12) + " · Entgelte und USt " + teU(n12), "Zinsanteil der Raten. Anschlussdarlehen für die Ablöse Targobank: 4 % p. a. (Annahme), VR Bank: laut Tilgungsplan bzw. Zinsanpassung.") +
       k("Zins bis Juli 2031", teU(zAll), "ab " + mName(D.meta.laufend) + ", Planungshorizont", "Summe der Zinsanteile aller offenen Raten der gewählten Verträge bis zum Ende des Planungshorizonts 07/2031.") + "</div>";
     h += '<div class="card"><div class="ch"><h2>Kapitaldienst je Monat: Tilgung, Zins, Entgelte und USt</h2><span class="sub">Klick auf einen Monat zeigt die Raten je Vertrag.</span></div>' +
       legend([{ name: "Tilgung", color: "--s1" }, { name: "Zins", color: "--s2" }, { name: "Entgelte und USt", color: "--s3" }]) + '<div class="chart" id="k1"></div></div>';
@@ -514,7 +516,7 @@ const PLAIN = __PLAIN__;
     const vs = kdAktiv();
     if (st.vertrag) {
       const v = D.vertraege.find((x) => x.id === st.vertrag);
-      let h = '<div class="crumb"><button id="kdAlle">alle Verträge</button> › <b>' + esc(v.position) + '</b></div><div class="card"><div class="ch"><h2>' + esc(v.position) + '</h2><span class="sub">' + esc(v.finanzierer) + " · " + esc(v.art) + " " + (v.annahme ? '<span class="badge ann">Zinsanteil rechnerisch</span>' : '<span class="badge fix">laut Vertrag</span>') + "</span></div>";
+      let h = '<div class="crumb"><button id="kdAlle">alle Verträge</button> › <b>' + esc(v.name || v.position) + '</b></div><div class="card"><div class="ch"><h2>' + esc(v.name || v.position) + '</h2><span class="sub">' + esc(v.finanzierer) + " · " + esc(v.art) + " " + (v.annahme ? '<span class="badge ann">Zinsanteil rechnerisch</span>' : '<span class="badge fix">laut Vertrag</span>') + "</span></div>";
       h += '<div class="info"><div>Zins</div><div>' + esc(v.zins_text) + "</div><div>Restschuld</div><div>" + eur2(v.rest_start) + " (" + esc(v.rest_start_text) + ")</div>" + (v.hinweis ? "<div>Hinweis</div><div>" + esc(v.hinweis) + "</div>" : "") + "</div>";
       h += '<div class="scrollx"><table class="t"><thead><tr><th>fällig</th><th>im Plan gezahlt</th><th class="n">Zahlung</th><th class="n">Zins</th><th class="n">Tilgung</th><th class="n">Entgelte und USt</th><th class="n">Restschuld danach</th></tr></thead><tbody>' +
         v.plan.map((p) => "<tr><td>" + mName(p.faellig) + (p.faellig < D.meta.laufend && !p.ist ? ' <span class="badge ann">überfällig</span>' : "") + "</td><td>" + mName(p.monat) + (p.ist ? ' <span class="badge ist">Ist</span>' : "") + '</td><td class="n">' + eur2(p.zahlung) + '</td><td class="n">' + eur2(p.zins) + '</td><td class="n">' + eur2(p.tilgung) + '</td><td class="n">' + eur2(p.neben) + '</td><td class="n">' + eur2(p.rest) + "</td></tr>").join("") +
@@ -540,10 +542,10 @@ const PLAIN = __PLAIN__;
         sum = [sum[0] + r0, sum[1] + z, sum[2] + t, 0, 0];
         cells = '<td class="n">' + eur0(z) + '</td><td class="n">' + eur0(t) + "</td><td>" + (v.plan.length ? mName(v.plan[v.plan.length - 1].faellig) : "") + "</td>";
       }
-      h += '<tr class="click" tabindex="0" data-v="' + esc(v.id) + '"><td>' + esc(v.position) + "</td><td>" + esc(v.finanzierer) + '</td><td class="n"' + tipA(v.zins_text) + ">" + (v.zins_pa == null ? "–" : nf2.format(v.zins_pa) + " %") + (v.annahme && v.zins_pa != null ? " *" : "") + '</td><td class="n">' + eur0(r0) + "</td>" + cells + "</tr>";
+      h += '<tr class="click" tabindex="0" data-v="' + esc(v.id) + '"><td>' + esc(v.name || v.position) + "</td><td>" + esc(v.finanzierer) + '</td><td class="n"' + tipA(v.zins_text) + ">" + (v.zins_pa == null ? "–" : nf2.format(v.zins_pa) + " %") + (v.annahme && v.zins_pa != null ? " *" : "") + '</td><td class="n">' + eur0(r0) + "</td>" + cells + "</tr>";
     });
     h += '<tr class="k1"><td>Summe</td><td></td><td></td><td class="n">' + eur0(sum[0]) + "</td>" + (m ? [1, 2, 3, 4].map((j) => '<td class="n">' + eur0(sum[j]) + "</td>").join("") : '<td class="n">' + eur0(sum[1]) + '</td><td class="n">' + eur0(sum[2]) + "</td><td></td>") + "</tr>";
-    h += '</tbody></table></div><p class="hint">* Sollzins rechnerisch aus den Vertragskonditionen der Targobank (Finanzierungsbetrag, Rate, Laufzeit, Schlusszahlung), nominal pro Jahr. Mit der Maus auf den Zinssatz zeigen für die Herleitung.</p></div>';
+    h += '</tbody></table></div><p class="hint">* Annahme. Targobank: Die sieben Verträge werden abgelöst, ein Anschlussdarlehen zu 4 % p. a. über 60 Monate zahlt die Ablöse (noch ohne Zusage). Mit der Maus auf den Zinssatz zeigen für die Herleitung.</p></div>';
     el.innerHTML = h;
     el.querySelectorAll("tr[data-v]").forEach((tr) => tr.addEventListener("click", () => { st.vertrag = tr.getAttribute("data-v"); render(); $("#kdd").scrollIntoView({ behavior: "smooth", block: "start" }); }));
   }
@@ -566,6 +568,36 @@ const PLAIN = __PLAIN__;
       lines: [{ color: "--ink", vals: idx.map((i) => (i < LI ? (ek.ist[i] || 0) : null)), markers: true }],
       onHover: (i) => "<h4>" + mName(M[i]) + "</h4>" + tipRows(K.map((k, j) => ({ n: k.name, c: SLOT[j % 8], v: k.werte[i] == null ? "leer" : eur0(k.werte[i]) })).concat([{ n: "Plan im Liquiditätsplan", v: eur0(ek.soll[i]) }]).concat(i <= LI ? [{ n: "Ist (Qonto)", v: eur0(ek.ist[i] || 0) }] : [])),
       onClick: (i) => { st.tab = "ueb"; st.sel = M[i]; st.pos = "Zahlungseingänge Kunden"; st.posM = M[i]; render(); } }));
+  }
+
+  // ---------- Serienkunde (Name des Kunden und des Lieferanten stehen in den verschlüsselten Daten) ----------
+  function viewIn() {
+    const idx = fenster(), I = D.innio, P = I.parameter; const T = (s) => s.replace(/\{K\}/g, I.kunde).replace(/\{L\}/g, I.lieferant);
+    const k = (l, v, sub, neg) => '<div class="kpi"><div class="l">' + esc(l) + '</div><div class="v' + (neg ? " neg" : "") + '">' + v + '</div><div class="s">' + esc(sub) + "</div></div>";
+    let h = '<div class="kpis">' +
+      k("Höchste Vorfinanzierung", teU(I.tief), "in der Woche ab " + de(I.tief_woche) + ", Material brutto", true) +
+      k("Wieder im Plus", I.positiv_ab ? de(I.positiv_ab) : "–", "ab dieser Woche übersteigen die Zahlungen von {K} das bezahlte Material") +
+      k("Zahlungen von {K} 2027", teU(I.j27.zahlung), nf0.format(I.j27.kammern) + " Kammern geliefert, Zahlung nach " + P.zahlungsziel_tage + " Tagen") +
+      k("Material bezahlt 2027", teU(I.j27.material), "Blech {L}, Zukaufteile, Beschichtung, brutto") + "</div>";
+    h += '<div class="card"><div class="ch"><h2>{K} je Monat: Material, Zahlung des Kunden und Vorfinanzierung</h2><span class="sub">Säulen: Zahlung von {K} und bezahltes Material (negativ). Linie: Netto-Cashflow kumuliert zum Monatsende. Alles Plan laut Blatt {K}.</span></div>' +
+      legend([{ name: "Zahlung von {K}", color: "--s3" }, { name: "Material bezahlt (brutto)", color: "--s2" }, { name: "Netto-Cashflow kumuliert", color: "--ink", line: true }]) + '<div class="chart" id="i1"></div>' +
+      '<p class="hint">Negativ heißt vorfinanziert. Löhne und Fremdpersonal für die Kammern stehen nicht hier, sie laufen im Plan unter Personal und Nola.</p></div>';
+    h += '<div class="card"><div class="ch"><h2>Je Monat, T€</h2></div><div class="scrollx"><table class="t"><thead><tr><th>Monat</th><th class="n">Abruf Kammern</th><th class="n">Material bezahlt</th><th class="n">Zahlung {K}</th><th class="n">Netto-Cashflow</th><th class="n">kumuliert zum Monatsende</th></tr></thead><tbody>' +
+      idx.filter((i) => I.kum[i] != null).map((i) => "<tr><td>" + mName(M[i]) + '</td><td class="n">' + (I.abruf[i] ? nf0.format(I.abruf[i]) : "–") + '</td><td class="n">' + te(I.material[i]) + '</td><td class="n">' + te(I.zahlung[i]) + '</td><td class="n">' + te(I.zahlung[i] - I.material[i]) + '</td><td class="n">' + te(I.kum[i]) + "</td></tr>").join("") +
+      "</tbody></table></div></div>";
+    h += '<div class="card"><div class="ch"><h2>Woche für Woche bis Februar 2028, T€</h2></div><div class="scrollx"><table class="t"><thead><tr><th>Woche ab</th><th class="n">Kammern geliefert</th><th class="n">Blech {L}</th><th class="n">Zukaufteile und Beschichtung</th><th class="n">Zahlung {K}</th><th class="n">Netto-Cashflow</th><th class="n">kumuliert</th></tr></thead><tbody>' +
+      I.wochen.map((w) => "<tr><td>" + de(w.w) + '</td><td class="n">' + (w.k ? nf1.format(w.k) : "–") + '</td><td class="n">' + te(w.b) + '</td><td class="n">' + te(w.z) + '</td><td class="n">' + te(w.i) + '</td><td class="n">' + te(w.n) + '</td><td class="n">' + te(w.c) + "</td></tr>").join("") +
+      "</tbody></table></div></div>";
+    h += '<div class="card"><div class="ch"><h2>Annahmen</h2></div><table class="t"><tbody>' +
+      [["Preis je Kammer netto", eur0(P.preis), I.hinweise.preis], ["Zahlungsziel {K}", P.zahlungsziel_tage + " Tage", I.hinweise.zahlungsziel_tage], ["Umsatzsteuer auf Rechnungen an {K}", Math.round(P.ust_innio * 100) + " %", I.hinweise.ust_innio],
+       ["Zukaufteile je Kammer netto", eur0(P.zukauf_je_kammer), I.hinweise.zukauf_je_kammer], ["Beschichtung je Kammer netto", eur0(P.beschichtung_je_kammer), I.hinweise.beschichtung_je_kammer],
+       ["Blech je Kammer netto ab 2028", eur0(P.blech_je_kammer), I.hinweise.blech_je_kammer]].map((r) => "<tr><td>" + esc(r[0]) + '</td><td class="n">' + r[1] + "</td><td>" + esc(r[2] || "") + "</td></tr>").join("") + "</tbody></table></div>";
+    $("#view").innerHTML = T(h);
+    draw(() => chart({ el: $("#i1"), idx, yTitle: T("{K} in T€"), height: 320,
+      stacks: [{ color: "--s3", vals: idx.map((i) => I.zahlung[i] || 0) }, { color: "--s2", vals: idx.map((i) => -(I.material[i] || 0)) }],
+      lines: [{ color: "--ink", vals: idx.map((i) => I.kum[i]), markers: true }],
+      onHover: (i) => "<h4>" + mName(M[i]) + "</h4>" + tipRows([{ n: "Abruf Kammern", v: I.abruf[i] ? nf0.format(I.abruf[i]) : "–" }, { n: T("Zahlung von {K}"), c: "--s3", v: eur0(I.zahlung[i]) }, { n: "Material bezahlt", c: "--s2", v: eur0(-(I.material[i] || 0)) },
+        { n: "Netto-Cashflow", v: eur0((I.zahlung[i] || 0) - (I.material[i] || 0)) }, { n: "kumuliert zum Monatsende", v: I.kum[i] == null ? "" : eur0(I.kum[i]) }]) }));
   }
 
   // ---------- Tabelle ----------
@@ -602,7 +634,7 @@ const PLAIN = __PLAIN__;
     $("#zr").innerHTML = opts.map(([v, l]) => '<button data-zr="' + v + '"' + (st.zr === v ? ' class="on"' : "") + ">" + l + "</button>").join("");
     $("#zr").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { st.zr = +b.getAttribute("data-zr"); store("liq_zr", String(st.zr)); render(); }));
     $("#hinweisIst").innerHTML = '<span class="sub" style="font-size:12.5px;color:var(--ink-2)">Alle Beträge brutto (mit Umsatzsteuer, wo sie anfällt). Negative Werte in Klammern. Ab August 2026, Ist bis ' + de(D.meta.ist_stand) + ".</span>";
-    if (st.tab === "ueb") viewUeb(); else if (st.tab === "kd") viewKd(); else if (st.tab === "ku") viewKu(); else viewTab();
+    if (st.tab === "ueb") viewUeb(); else if (st.tab === "kd") viewKd(); else if (st.tab === "ku") viewKu(); else if (st.tab === "in") viewIn(); else viewTab();
   }
   function openApp() {
     prep();
