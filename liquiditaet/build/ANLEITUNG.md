@@ -17,3 +17,7 @@ Datenaufbereitung (`dash_daten.py`, `kapital_targo.py`, `targo_zins.json`) liegt
 - Personalzahlungen nur als Summe, keine Einzelzahlungen oder Namen.
 - Zins und Tilgung: VR Bank laut Tilgungsplan bzw. Zinsanpassung, Targobank rechnerisch aus den Vertragskonditionen (als Annahme gekennzeichnet),
   Verkäuferdarlehen gestundete Zinsen mit der letzten Rate, Ablösen GEFA, AFL, Comco ohne Zinsanteil.
+
+## Ergänzung 06.12.2026
+- Neuer Reiter für den Serienkunden (INNIO): Daten aus innio_blatt.rechne() (innio.json), Schlüssel `innio` in liq_daten.json. Kundenname und Lieferantenname stehen nur in den verschlüsselten Daten, im Template stehen die Platzhalter {K} und {L}.
+- Kapitaldienst: je Finanzierer eine Planposition, die Verträge tragen `name`. Targobank = Ablöse plus Anschlussdarlehen (Annahme 4 %), Zins, Tilgung und Restschuld stehen im Verwendungszweck der Zahlkalenderzeilen. targo_zins.json, kapital_targo.py und verschiebung.py werden nicht mehr gebraucht (verschiebung.json liefert noch die Restschuld der VR-Darlehen zum 30.11.2026).
