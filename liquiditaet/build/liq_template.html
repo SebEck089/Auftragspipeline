@@ -571,33 +571,64 @@ const PLAIN = __PLAIN__;
   }
 
   // ---------- Serienkunde (Name des Kunden und des Lieferanten stehen in den verschlüsselten Daten) ----------
+  function wochenChart(el, Wk, kunde, kum) {
+    const W = Math.max(860, el.clientWidth || 900), H = kum ? 260 : 380, pad = { l: 70, r: 14, t: 26, b: 58 };
+    const n = Wk.length, iw = W - pad.l - pad.r, ih = H - pad.t - pad.b, bw = iw / n;
+    let lo = 0, hi = 0;
+    Wk.forEach((w) => { if (kum) { hi = Math.max(hi, w.c); lo = Math.min(lo, w.c); } else { hi = Math.max(hi, w.z); lo = Math.min(lo, w.b + w.zt); } });
+    const sc = niceScale(lo, hi, 6), y = (v) => pad.t + ih - (v - sc.lo) / (sc.hi - sc.lo) * ih, x = (k) => pad.l + k * bw;
+    let s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Zahlungen je Woche">';
+    for (let v = sc.lo; v <= sc.hi + 1e-6; v += sc.step) {
+      s += '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (Math.abs(v) < 1e-6 ? "var(--zero)" : "var(--grid)") + '"/>';
+      s += '<text x="' + (pad.l - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + te(v) + "</text>";
+    }
+    s += '<text class="ax-t" transform="translate(14,' + (pad.t + ih / 2) + ') rotate(-90)" text-anchor="middle">' + (kum ? "T€ kumuliert" : "T€ je Woche, brutto") + '</text>';
+    s += '<text class="ax-t" x="' + (pad.l + iw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Woche (Datum = Montag)</text>';
+    const gw = Math.max(3, bw - 3);
+    Wk.forEach((w, k) => {
+      const cx = x(k) + (bw - gw) / 2;
+      if (k % 4 === 0) s += '<text x="' + (x(k) + bw / 2) + '" y="' + (pad.t + ih + 16) + '" text-anchor="middle">' + w.a.slice(8, 10) + "." + w.a.slice(5, 7) + ".</text>";
+      if (k % 4 === 0 && (k === 0 || w.a.slice(0, 4) !== Wk[k - 4].a.slice(0, 4))) s += '<text x="' + (x(k) + bw / 2) + '" y="' + (pad.t + ih + 30) + '" text-anchor="middle">' + w.a.slice(0, 4) + "</text>";
+      if (kum) return;
+      if (w.z > 0.5) {
+        s += '<rect x="' + cx + '" y="' + y(w.z) + '" width="' + gw + '" height="' + Math.max(1, y(0) - y(w.z) - 1) + '" rx="2" fill="var(--s3)"/>';
+        s += '<text x="' + (x(k) + bw / 2) + '" y="' + (y(w.z) - 4) + '" text-anchor="middle" style="font-weight:600">' + w.fn + "</text>";
+      }
+      let q = 0;
+      [[w.b, "--s2"], [w.zt, "--s4"]].forEach(([v, c]) => { if (Math.abs(v) < 0.5) return; const y0 = y(q), y1 = y(q + v); q += v;
+        s += '<rect x="' + cx + '" y="' + (y0 + 1) + '" width="' + gw + '" height="' + Math.max(1, y1 - y0 - 1) + '" rx="2" fill="var(' + c + ')"/>'; });
+    });
+    if (kum) { let d = ""; Wk.forEach((w, k) => { d += (k ? "L" : "M") + (x(k) + bw / 2).toFixed(1) + " " + y(w.c).toFixed(1); });
+      s += '<path d="' + d + '" fill="none" stroke="var(--ink)" stroke-width="2"/>'; }
+    Wk.forEach((w, k) => { s += '<rect class="hit" data-k="' + k + '" x="' + x(k) + '" y="' + pad.t + '" width="' + bw + '" height="' + ih + '"/>'; });
+    el.innerHTML = s + "</svg>";
+    const svg = el.querySelector("svg");
+    svg.addEventListener("mousemove", (e) => { const t = e.target.closest("[data-k]"); if (!t) { hideTip(); return; } const w = Wk[+t.getAttribute("data-k")];
+      showTip(e, "<h4>Woche " + esc(w.t) + "</h4>" + tipRows([
+        { n: "Rechnung gestellt", v: w.nr ? "Nr. " + w.nr + ", " + w.k + " Kammern, " + eur0(w.rs) + " netto" : "keine" },
+        { n: "Zahlung von " + kunde, c: "--s3", v: w.fn ? eur0(w.z) + " für Rechnung Nr. " + w.fn : "–" },
+        { n: "Blech bezahlt", c: "--s2", v: eur0(w.b) }, { n: "Zukaufteile und Beschichtung", c: "--s4", v: eur0(w.zt) },
+        { n: "Netto-Cashflow der Woche", v: eur0(w.n) }, { n: "Netto-Cashflow kumuliert", v: eur0(w.c) }])); });
+    svg.addEventListener("mouseleave", hideTip);
+  }
   function viewIn() {
-    const idx = fenster(), I = D.innio, P = I.parameter; const T = (s) => s.replace(/\{K\}/g, I.kunde).replace(/\{L\}/g, I.lieferant);
+    const I = D.innio, P = I.parameter; const T = (s) => s.replace(/\{K\}/g, I.kunde).replace(/\{L\}/g, I.lieferant);
     const k = (l, v, sub, neg) => '<div class="kpi"><div class="l">' + esc(l) + '</div><div class="v' + (neg ? " neg" : "") + '">' + v + '</div><div class="s">' + esc(sub) + "</div></div>";
     let h = '<div class="kpis">' +
-      k("Höchste Vorfinanzierung", teU(I.tief), "in der Woche ab " + de(I.tief_woche) + ", Material brutto", true) +
-      k("Wieder im Plus", I.positiv_ab ? de(I.positiv_ab) : "–", "ab dieser Woche übersteigen die Zahlungen von {K} das bezahlte Material") +
-      k("Zahlungen von {K} 2027", teU(I.j27.zahlung), nf0.format(I.j27.kammern) + " Kammern geliefert, Zahlung nach " + P.zahlungsziel_tage + " Tagen") +
-      k("Material bezahlt 2027", teU(I.j27.material), "Blech {L}, Zukaufteile, Beschichtung, brutto") + "</div>";
-    h += '<div class="card"><div class="ch"><h2>{K} je Monat: Material, Zahlung des Kunden und Vorfinanzierung</h2><span class="sub">Säulen: Zahlung von {K} und bezahltes Material (negativ). Linie: Netto-Cashflow kumuliert zum Monatsende. Alles Plan laut Blatt {K}.</span></div>' +
-      legend([{ name: "Zahlung von {K}", color: "--s3" }, { name: "Material bezahlt (brutto)", color: "--s2" }, { name: "Netto-Cashflow kumuliert", color: "--ink", line: true }]) + '<div class="chart" id="i1"></div>' +
-      '<p class="hint">Negativ heißt vorfinanziert. Löhne und Fremdpersonal für die Kammern stehen nicht hier, sie laufen im Plan unter Personal und Nola.</p></div>';
-    h += '<div class="card"><div class="ch"><h2>Je Monat, T€</h2></div><div class="scrollx"><table class="t"><thead><tr><th>Monat</th><th class="n">Abruf Kammern</th><th class="n">Material bezahlt</th><th class="n">Zahlung {K}</th><th class="n">Netto-Cashflow</th><th class="n">kumuliert zum Monatsende</th></tr></thead><tbody>' +
-      idx.filter((i) => I.kum[i] != null).map((i) => "<tr><td>" + mName(M[i]) + '</td><td class="n">' + (I.abruf[i] ? nf0.format(I.abruf[i]) : "–") + '</td><td class="n">' + te(I.material[i]) + '</td><td class="n">' + te(I.zahlung[i]) + '</td><td class="n">' + te(I.zahlung[i] - I.material[i]) + '</td><td class="n">' + te(I.kum[i]) + "</td></tr>").join("") +
+      k("Höchste Vorfinanzierung", teU(I.tief), "Material bezahlt, bevor {K} zahlt, brutto, Woche " + I.tief_woche, true) +
+      k("Wieder im Plus", I.positiv_ab || "–", "ab dieser Woche haben die Zahlungen von {K} das bezahlte Material eingeholt") +
+      k("Rechnungen 2027", nf0.format(I.j27.rechnungen), nf0.format(I.j27.kammern) + " Kammern, Rechnungssumme " + teU(I.j27.summe) + " netto") + "</div>";
+    h += '<div class="card"><div class="ch"><h2>Zahlungen je Woche</h2><span class="sub">Grün: Zahlung von {K}, die Zahl darüber ist die Rechnungsnummer. Orange und gelb: bezahltes Material.</span></div>' +
+      legend([{ name: "Zahlung von {K} (Zahl = Rechnung Nr.)", color: "--s3" }, { name: "Blech {L} (bezahlt in der Woche nach Lieferung)", color: "--s2" }, { name: "Zukaufteile und Beschichtung", color: "--s4" }]) +
+      '<div class="scrollx"><div class="chart" id="i1" style="min-width:860px"></div></div>' +
+      '<p class="hint">Je Lieferwoche eine Rechnung mit Datum Freitag, ' + nf0.format(P.preis) + " € netto je Kammer, ohne Umsatzsteuer. {K} zahlt " + P.zahlungsziel_tage + " Tage nach Rechnungsdatum.</p></div>" +
+      '<div class="card"><div class="ch"><h2>Netto-Cashflow kumuliert</h2><span class="sub">Zahlungen von {K} minus bezahltes Material seit Dezember 2026. Negativ heißt vorfinanziert.</span></div><div class="scrollx"><div class="chart" id="i2" style="min-width:860px"></div></div></div>';
+    h += '<div class="card"><div class="ch"><h2>Rechnungen an {K} 2027</h2><span class="sub">Die Rechnungsnummer ist die Referenz für die Zahlung.</span></div><div class="scrollx"><table class="t"><thead><tr><th class="n">Rechnung Nr.</th><th>Rechnungsdatum</th><th class="n">Kammern</th><th class="n">Rechnungssumme netto</th><th>Zahlung fällig am</th><th>Zahlung in der Woche</th></tr></thead><tbody>' +
+      I.rechnungen.map((r) => '<tr><td class="n">' + r.nr + "</td><td>" + de(r.datum) + '</td><td class="n">' + r.k + '</td><td class="n"' + (r.e ? tipA(r.et) : "") + ">" + eur0(r.s) + (r.e ? " (mit Erstmustern und Vorrichtung " + eur0(r.e) + ")" : "") + "</td><td>" + de(r.f) + "</td><td>" + esc(r.zt) + "</td></tr>").join("") +
       "</tbody></table></div></div>";
-    h += '<div class="card"><div class="ch"><h2>Woche für Woche bis Februar 2028, T€</h2></div><div class="scrollx"><table class="t"><thead><tr><th>Woche ab</th><th class="n">Kammern geliefert</th><th class="n">Blech {L}</th><th class="n">Zukaufteile und Beschichtung</th><th class="n">Zahlung {K}</th><th class="n">Netto-Cashflow</th><th class="n">kumuliert</th></tr></thead><tbody>' +
-      I.wochen.map((w) => "<tr><td>" + de(w.w) + '</td><td class="n">' + (w.k ? nf1.format(w.k) : "–") + '</td><td class="n">' + te(w.b) + '</td><td class="n">' + te(w.z) + '</td><td class="n">' + te(w.i) + '</td><td class="n">' + te(w.n) + '</td><td class="n">' + te(w.c) + "</td></tr>").join("") +
-      "</tbody></table></div></div>";
-    h += '<div class="card"><div class="ch"><h2>Annahmen</h2></div><table class="t"><tbody>' +
-      [["Preis je Kammer netto", eur0(P.preis), I.hinweise.preis], ["Zahlungsziel {K}", P.zahlungsziel_tage + " Tage", I.hinweise.zahlungsziel_tage], ["Umsatzsteuer auf Rechnungen an {K}", Math.round(P.ust_innio * 100) + " %", I.hinweise.ust_innio],
-       ["Zukaufteile je Kammer netto", eur0(P.zukauf_je_kammer), I.hinweise.zukauf_je_kammer], ["Beschichtung je Kammer netto", eur0(P.beschichtung_je_kammer), I.hinweise.beschichtung_je_kammer],
-       ["Blech je Kammer netto ab 2028", eur0(P.blech_je_kammer), I.hinweise.blech_je_kammer]].map((r) => "<tr><td>" + esc(r[0]) + '</td><td class="n">' + r[1] + "</td><td>" + esc(r[2] || "") + "</td></tr>").join("") + "</tbody></table></div>";
     $("#view").innerHTML = T(h);
-    draw(() => chart({ el: $("#i1"), idx, yTitle: T("{K} in T€"), height: 320,
-      stacks: [{ color: "--s3", vals: idx.map((i) => I.zahlung[i] || 0) }, { color: "--s2", vals: idx.map((i) => -(I.material[i] || 0)) }],
-      lines: [{ color: "--ink", vals: idx.map((i) => I.kum[i]), markers: true }],
-      onHover: (i) => "<h4>" + mName(M[i]) + "</h4>" + tipRows([{ n: "Abruf Kammern", v: I.abruf[i] ? nf0.format(I.abruf[i]) : "–" }, { n: T("Zahlung von {K}"), c: "--s3", v: eur0(I.zahlung[i]) }, { n: "Material bezahlt", c: "--s2", v: eur0(-(I.material[i] || 0)) },
-        { n: "Netto-Cashflow", v: eur0((I.zahlung[i] || 0) - (I.material[i] || 0)) }, { n: "kumuliert zum Monatsende", v: I.kum[i] == null ? "" : eur0(I.kum[i]) }]) }));
+    draw(() => wochenChart($("#i1"), I.wochen, I.kunde, false));
+    draw(() => wochenChart($("#i2"), I.wochen, I.kunde, true));
   }
 
   // ---------- Tabelle ----------
