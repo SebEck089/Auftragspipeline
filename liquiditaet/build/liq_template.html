@@ -73,6 +73,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, tr[tabindex]:fo
 .nav button.on { color: var(--accent); border-bottom-color: var(--accent); }
 .controls { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 14px 0 6px; }
 .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ctl { min-width: 0; max-width: 100%; }
+.ctl select { max-width: 100%; min-width: 0; }
 .ctl > span { font-size: 12px; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.06em; }
 .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line-2); border-radius: 4px; overflow: hidden; background: var(--surface); }
 .seg button { border: none; background: none; padding: 5px 12px; cursor: pointer; border-right: 1px solid var(--line-2); font-size: 13px; }
